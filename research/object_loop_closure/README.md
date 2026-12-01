@@ -4,6 +4,12 @@
 
 [Notion: 석사 개인 연구](https://app.notion.com/p/388c388e8d7181259571f054730a8512)에서 학습·논문·연구 판단·랩미팅 기록을 관리합니다.
 
+## RA-L 연구 통합 (2026-12-01)
+
+- [SGLC × SlideSLAM 통합 연구 상태](RESEARCH_STATE.md): 확정된 실험 결과, 출처, 통합 경계와 미해결 작업.
+- [RA-L 알고리즘 후보 및 Go/No-Go 기준](ALGORITHM_CANDIDATES.md): 우선 시험할 불확실성 정규화 관계 검증과 두 대안.
+- [Synthetic Python 프로토타입](prototypes/uncertainty_relation_gate.py) · [단위 테스트](prototypes/test_uncertainty_relation_gate.py): `cd research/object_loop_closure/prototypes && python -m unittest -v`. **실제 SlideSLAM 데이터/코드 통합 또는 RA-L 신규성 검증이 아님**.
+
 ## 현재 상태
 
 - 2026-09-06 초기 정리에는 재현 절차, 미확정 설정 양식, offline 평가 도구, synthetic 단위 테스트만 포함했습니다.
