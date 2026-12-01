@@ -23,6 +23,37 @@
 
 ---
 
+## 2026년 12월 1일 — KRoC 2027 제출 및 SGLC 후속 실험 정리
+
+### 📝 진행 상태
+- [x] SGLC 231D → 201D 의미 관계 특징 선택 및 정량 평가
+- [x] SemanticKITTI 시퀀스 05·06·07 실험 근거 점검 및 KRoC 2027 논문 제출
+- [x] SlideSLAM ROS backend/replay 입력 및 인터페이스 감사
+- [ ] 독립 평가 시퀀스와 전체 SLAM 통합 정량 검증
+
+### 📌 SGLC 경량 디스크립터: 주요 결과
+- 원본 SGLC 231D: 객체 수 3D + 6종 관계 히스토그램 각 30D(합계 180D) + 배경 48D. 관계별 ablation 결과 해당 평가 조건에서 Car–Car 30D 제거를 선택함. 남은 201D 벡터는 L2 재정규화 및 FP16 저장을 적용했음.
+- FP16 저장량 **462 B → 402 B (−12.99%)**. 기술자 표현·저장량 절감이지 전체 SLAM 메모리·실시간 처리 개선의 증거는 아님.
+- Seq 05·07 GT-positive 453개: Hit@1 **396/453 (87.42%) → 406/453 (89.62%), +2.21%p**; Hit@5 **438/453 (96.69%)** 유지.
+- Graph Verification FirstGT: Stop 1 **365/453 (80.57%) → 375/453 (82.78%)**; Stop 2 **368/453 (81.24%) → 379/453 (83.66%)**. Stop 1/2는 검증할 후보 최대 1/2개와 수락 시 조기 종료를 의미함.
+- 누적 Calls 및 Graph time 증가: Stop 1 **1,216→1,280 / 10.58→11.22 s**, Stop 2 **1,762→1,878 / 15.46→16.67 s**. 검증비용 감소 주장은 하지 않음.
+- Seq 06 Cross-window (Positive 1,190쌍 / Negative 240,128쌍): Pair AP **0.96589→0.97992 (+1.40%p)**, Maximum F1 **0.90568→0.92839 (+2.27%p)**.
+- Random30 대조, 여섯 관계 제거 ablation, 동일 프로세스 반복 C++ 시간 측정, FP16 정확한 결과 패리티 등을 점검함. 시간 단축은 시퀀스/실행 조건에 따라 일관되지 않았으며, Seq 06은 관계 선택에도 활용돼 독립 미사용 테스트로 해석하지 않음.
+
+### 📌 SlideSLAM 연계 감사 및 ROS backend 재생
+- ROS Noetic의 SlideSLAM Docker 컨테이너에서 sloam / object_modeller / scan2shape_launch 패키지, launch, mount, ROS topic과 loop closure 인터페이스를 확인함. 아직 SGLC와 SlideSLAM을 결합한 전체 SLAM 성능을 검증한 것은 아님.
+- Seq 05/07 backend, native_input, native_map bag 6개를 최종 경로에서 확인했음. 최초 MISSING 출력은 잘못된 루트/접근 경로 문제였음.
+- Step 60 입력 replay에서 Seq 05 /robot_0/sloam/map_pose **198개**, Seq 07 **117개** 기록. 초기에 rosbag play가 pause/input 문제로 실패했으나 stdin 수정 후 재생 성공. 이 재생은 전체 SLAM이 아닌 **기록된 backend 입력 replay**임.
+- Step 61 Seq 05의 198개 pose timestamp는 baseline/replay가 모두 일치하며 위치·회전 차이는 0. Step 63~66 Seq 07은 baseline 115, native map 118, replay 117 pose로 완전 일치하지 않았고, 마지막 입력 timestamp **1730779829.356992508**의 replay pose/timing 누락을 확인함. replay 대기 6→25초 변경으로도 해결되지 않았음.
+- Step 67~76에서 KRoC 실험 근거 ZIP, 관계 블록·라벨 순서, Random30, Seq 06 평가 프로토콜/출처를 감사했음. 일부 기존 스크립트의 관계 라벨 순서 불일치와 독립 holdout 검증 미완료를 명시함.
+
+### ✅ 결론
+기술자 저장 효율성과 평가 범위 내 장소 인식 정확도는 개선됐으나, Graph Verification 비용, 전체 SLAM 실행시간, ATE/RPE, SGLC–SlideSLAM 완전 통합 성능은 개선이 입증되지 않았음. 기존 11월 6~16일 SlideGraph→CLIPPER 기록은 [마일스톤 2 실험 문서](./research/object_loop_closure/experiments/stage2_slidegraph_clipper_20261106_16.md) 참고.
+
+<p><br></p>
+
+---
+
 ## 2026년 11월 5일
 
 ### 📝 할 일 (2026-11-05)
