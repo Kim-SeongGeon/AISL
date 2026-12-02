@@ -48,3 +48,49 @@
 - [RESEARCH_STATE.md](../RESEARCH_STATE.md)
 - [ALGORITHM_CANDIDATES.md](../ALGORITHM_CANDIDATES.md)
 - [SlideGraph→CLIPPER 11/06~16](stage2_slidegraph_clipper_20261106_16.md)
+
+
+## 7. 2026-12-02 — 본문 확인을 통한 정밀 신규성 점검
+
+### 7.1 ICRA 2025 — Singh & Leonard
+원문(HTML): https://arxiv.org/abs/2409.11555
+- 메인 불확실성은 **open-set visual semantic embedding의 불확실성**으로, latent DINO feature의 uncertainty를 추정·추적함.
+- Node affinity: uncertainty-weighted cosine similarity, Mahalanobis, Bhattacharyya; edge affinity는 두 객체 간 거리 차이를 이용한 Gaussian 점수 `exp(-(d1-d2)^2/sigma)`.
+- 그래프 matching과 Hungarian hard assignment, KITTI에서 20-object subgraph 대 605-object full map의 예제를 포함함.
+- 이 연구를 **객체 중심점 위치의 cross-covariance를 정확히 모델링한 연구**라고 적으면 안 됨. 그러나 object-level uncertainty + geometry graph matching은 선점된 아이디어임.
+
+### 7.2 SGRO — Yang et al. JACIII 30(6), 2138–2148 (published 2026-11-20)
+원문(full HTML): https://www.fujipress.jp/jaciii/jc/jacii003000062138/?full=1
+- SlideSLAM이 직접 baseline이며, 두 로봇 RGB-D Gazebo indoor simulation에서 비교함.
+- Frontend triangulation vertex descriptor: semantic category, size magnitude `rho=||size||`, vertex-to-triangle-center distance; matching threshold로 1차 대응쌍 확보.
+- Candidate-pair consistency: object pair 간 거리 차 `Delta d=|d_ij(A)-d_kl(B)|`와 Gaussian score `exp(-Delta d²/sigma²)` → consistency graph 및 최적 subset.
+- Relative planar pose solve 이후 inlier support `n` 및 normalized overlap `q=n/min(N_i,N_j)` 평가.
+- **Tentative → stable → refinement**의 반복 변환 확인: translation/yaw agreement, 최소 반복 확인 횟수, inlier/quality improvement. 따라서 '같은 loop를 반복해서 확인한다'는 것 자체도 신규성이 낮음.
+- Backend에서 cuboid/ellipsoid shape-specific factors와 크기 log residual, principal-axis separability 기반 rotation weight를 사용함.
+- 실험 외삽 주의: indoor simulated dual robot 위주이고 outdoor/real robot, dynamic objects, large scale/generalization은 원문에서도 한계로 밝힘. 이것이 우리 연구의 실험 차별화 기회일 수 있으나 **새 방법론의 독립적인 기여를 대신하지는 못함**.
+
+### 7.3 SGGD — IEEE T-ITS 27(11), 2026-08-28 online
+https://ieeexplore.ieee.org/abstract/document/11670325
+- triangle의 invariant geometry와 semantics를 통합한 descriptor, hierarchical matching, geometric consistency+node type+semantic similarity, coarse-to-fine pose estimation.
+- 단순히 'triangle + semantics + geometry' 사용만으로 novelty 주장 불가.
+
+### 7.4 이 검토에 따른 변경 사항
+- **미채택**: Covariance-normalized residual only; 반복 변환 확인만 추가; 클래스·크기·삼각형 descriptor 조합만 새로 만듦.
+- **검토 가설**: 실제 LiDAR 객체의 동일 시점 공동 관측으로 구한 관계거리 안정성(지원 횟수, robust spread, track lineage ambiguity)이 false matching과 직접 연관되는지 확인.
+- 단, 관계거리의 시간 안정성 및 이를 confidence weighting에 사용하는 일반 아이디어도 선행연구가 있을 수 있음. *신규성 검증 완료가 아님.*
+- 단순히 저신뢰 관계를 무시하는 규칙이 hard gate로 참 후보를 제거할 위험도 함께 평가.
+- **조건부 차별점**: 'uncertainty를 쓰는 매칭'이 아니라 *원래 SlideGraph의 신뢰할 수 없는 track merge/partial observation을 실제 관측 근거로 식별하고 대응선택과 latency·false-loop를 함께 최적화하는 구체적 알고리즘*, 또는 전혀 다른 신규 기여가 요구됨.
+
+### 7.5 실험 사전 등록: Codex Step 2 결과 수령 후
+1. **Observability**: 6 native map에서 474 최종 cuboid/34,897 observations/1,023 poses 연결. 126 cuboid에 복수 track 연결. 이는 user-provided Codex audit; 공개 GitHub 원자료 미동기화로 여기서 재계산 못함.
+2. **초기 관측 편향 검사**: 동일 프레임 공통 좌표계에서 둘의 거리 `d^t_ij`; 각 object에 독립 최종 map row를 지정한 결과와 섞지 않음. 미확인 correspondence는 unknown.
+3. **특징 후보**: `support_ij`(jointly observed distinct frames), `median(d_ij)`, `MAD(d_ij)`, `track_ambiguity`, `pose_revision_flag`. 본래 2D XY matching과 동일한 기준으로 시작. 포인트 분포 scatter≠center uncertainty.
+4. **진단통계**: (a) 관계별 temporal spread vs future held-out correspondence error; (b) same vs multi-track; (c) shared-pose-compensated vs backend-map relation; (d) high/low support; (e) nonoverlap false pairs, hard negatives.
+5. **계산 비용**: relation feature 생성, 저장 bytes, candidate pruning, CLIPPER solve, total resident request, peak RSS. 사후 GT는 원본 출력 봉인 뒤에만.
+6. **선택 기준**: 참 대응 보존/false acceptance/transform error가 개선되더라도 score 계산 비용이 크면 결과 별도 표기. 독립 데이터를 확보하지 못하면 RA-L 일반화 주장 중단.
+
+### 7.6 질문과 응답으로 구분할 사항
+- Q: 실제 pose 변화 0.295m를 object covariance에 바로 쓰는가? A: 아니오. 같은 timestamp input vs backend output의 차이는 곧바로 확률 오차가 아님.
+- Q: 같은 프레임의 객체쌍 상대 거리는 pose 영향이 없는가? A: **동일한 강체변환이 실제로 둘에게 적용된 경우에 한해** norm 불변. 서로 다른 frame의 물체 중심 추정/track 업데이트는 별도 원인.
+- Q: 474/474 lineage면 physical object GT가 확보된 것인가? A: 아니오. backend ID 계보이지 동일 물리 객체의 독립 진실값이 아님.
+- Q: SGLC 201D와 SlideGraph 결합을 한꺼번에 연구하는가? A: 아니오. Seq05/06/07 사용 편향과 scan-level vs map-level 표현 차이가 존재해 별도 비교.
