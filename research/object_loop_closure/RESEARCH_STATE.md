@@ -63,6 +63,15 @@
 - 구분할 실패 라벨: F0 candidate 0, F1 low compatible graph, F2 duplicated raw rows, F3 accepted but pose wrong, F4 accepted true negative, F5 rejected true positive, F6 runtime/memory, F7 repeated semantic geometry, F8 competing alignment hypotheses, F9 evidence unavailable.
 - 새 제안 후보 D(ambiguity-aware selection), E(relation distinctiveness), F(budgeted verification)는 **조건부 연구 문제**일 뿐 알고리즘 선택/성능 주장이 아님. 소수 고정 사례만으로 통계 일반화 금지.
 
+## 2026-12-02 Codex Step 4 — duplicate-support bottleneck (user-supplied summary)
+- Track A **B**: 15s replay with 99 new-scan point records, 87 new-scan-only center calculations; raw point IDs, physical identity, covariance unverified. Uncertainty gate remains non-primary.
+- Track B representative: triangle-derived raw candidate **531 rows vs 133 unique tentative correspondence keys**, score **7.19ms** and solve **1.52ms**; these times refer to labeled portions of one scenario, not complete SLAM or broad average. Mean ~3.99 raw rows per unique key; extra-row share ~75.0%; no speed gain measured for compression.
+- Dedup may change CLIPPER weighted compatibility, objective and accepted transform; unique tuple preservation does not imply exact optimizer/acceptance equivalence.
+- **SGRO 2026 already merges duplicate triangle correspondences before consistency graph**. Plain hash-dedup is not stand-alone RA-L novelty.
+- Next **read-only source audit / separate isolated offline comparison**: verify exact 531→133 path and matrix shape, per-key support, solver baseline score/selection and post-hoc transformation parity, real profiling; no C++ integration until validity checked.
+- [Detailed feasibility, risk and experiment gates](experiments/step4_duplicate_support_decision_20261202.md); Mac-local `STEP4_FEASIBILITY.md` / `MATCHING_FAILURE_AUDIT.md` unavailable in web environment; original dirty 6 files preserved.
+- Lead method remains **unselected**. Exact objective-preserving quotient compression, support-aware distinctiveness or changed problem formulation need separate novelty proof and held-out hard-negative evidence.
+
 ## 통합 원칙
 1. 데이터 계층 통합부터: object class, center, observation count/source, optional covariance, time, map frame, provenance. 원시 LiDAR/배경 특징과 단순 object map을 혼동하지 않음.
 2. 공통 평가 규약: 데이터 분할/GT·positive/negative·frame exclusion·paired outputs·latency 범위·peak RSS·재현 해시를 사전 고정.
