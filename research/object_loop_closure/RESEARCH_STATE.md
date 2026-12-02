@@ -42,6 +42,20 @@
 - H1/H2 (예측력/track ambiguity 추가 정보) 통과 후에만 H3/H4 (CLIPPER 정확도/처리 비용)로 넘어감. P0~P4 대조와 M0~M4 대조 규약은 별도 문서 참조.
 - Codex Step 3 원시 자료와 분리 결과는 아직 확보하지 못했으므로 결과/효과를 단정하지 않음.
 
+## 2026-12-02 Codex Step 3 — independent scan audit (user-reported; raw local artifacts not inspected)
+- 판정 **C**: 현재 기록만으로 신규 scan의 독립 관측을 신뢰성 있게 분리할 수 없음.
+- Step2 동일 시각 관계 7,037쌍 중 두 track 모두 같은 scan에서 2회 이상 갱신된 쌍은 1,363개. 이 값은 **독립적인 1,363개 추정값/표본**을 뜻하지 않음.
+- Frontend center는 이전 점을 포함한 누적 fit이며 원본 point ID와 scan provenance가 보존되지 않음. 최종 cuboid revision과 특정 graph pose/track revision을 결정적으로 연결할 기록도 부족.
+- Median/MAD, calibration, covariance는 모두 **미확인**. CLIPPER / GT 기반 예측력 / false loop 개선 실험 미수행.
+- 원본 source·실험 결과 및 기존 미커밋 파일 6개 보존.
+- Mac 로컬 원자료 `stage2_independent_scan_revision_20261202_001/RESULTS.md` 등은 웹 환경에서 읽지 못했으며 아래는 사용자가 전달한 Codex 요약에만 근거함.
+
+### 변경된 우선순위 / 중단 기준
+1. 기존 covariance/observation-based relationship gate는 **주력 알고리즘 개발 보류**. synthetic toy 결과를 실제 방법론 성능으로 해석하지 않음.
+2. 단발 제한 계측의 가능성만 판단: **별도 worktree/branch 및 별도 결과 경로에서**, point-level scan provenance 및 *new scan only* fit 추적이 실제 구현 가능한지 소규모 재생으로 확인. 기존 6개 미커밋 파일은 건드리지 않음. 확인 뒤 증거가 없다면 본 방향 중단.
+3. 병행 주력은 SlideGraph→CLIPPER의 반복 구조·고후보 false match/false accept 및 품질-비용 문제를 진단하는 **새 가설 탐색**. 이미 검증된 exact distance lower-bound pruning은 효율 baseline으로만 재사용. 새 알고리즘/RA-L novelty는 아직 미확정.
+4. 다음 단계에서 real labels/held-out scenes/negative loop cases을 확보하고, stock solver와 동일 후보의 정확도 및 전·후단 비용을 독립적으로 검증하기 전에는 속도·정확도 향상 주장 금지.
+
 ## 통합 원칙
 1. 데이터 계층 통합부터: object class, center, observation count/source, optional covariance, time, map frame, provenance. 원시 LiDAR/배경 특징과 단순 object map을 혼동하지 않음.
 2. 공통 평가 규약: 데이터 분할/GT·positive/negative·frame exclusion·paired outputs·latency 범위·peak RSS·재현 해시를 사전 고정.
