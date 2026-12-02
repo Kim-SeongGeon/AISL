@@ -1,5 +1,7 @@
 # ALGORITHM_CANDIDATES — RA-L novelty gate (2026-12-01)
 
+> **2026-12-02 상태 변경:** 아래 '후보 A 첫 검증 선택'은 12월 1일 시점의 기록이다. Codex Step 3 결과 C: 누적 fit의 원시 point ID/scan 출처와 backend revision 기록이 없어 독립 관측 관계 MAD·covariance를 검증할 수 없음. 따라서 A의 **주력 개발은 보류**. 별도 환경에서의 제한적 신규 scan 계측 가능성만 조사하고, 주력은 SlideGraph→CLIPPER의 hard-negative/false-loop 실패 원인과 검증비용을 정량 파악한 뒤 차별화된 연구 문제를 재선정한다. Existing distance lower bound는 efficiency baseline이며 그 자체로 RA-L 신규 기여가 아니다. 자세한 상태는 [RESEARCH_STATE.md](RESEARCH_STATE.md) 참조. 아직 대체 알고리즘을 선정하거나 검증한 것은 아니다.
+
 ## 문제 정의
 SlideGraph의 관계 대응 생성에서 같은 semantic class/유사한 객체 배치가 반복되거나 관측된 객체 중심의 불확실성이 클 경우, fixed geometric tolerance는 참 대응을 제거하거나 우연히 가까운 거짓 대응을 허용할 수 있다. 관측 불확실성을 과장/추정만 하여 threshold를 넓히면 false positives가 늘 수 있음.
 
