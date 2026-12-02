@@ -34,6 +34,14 @@
 - **Next decision gate (Step 3):** identify *new scan* distinct measurement contributions vs accumulated frontend fit; map observation source/time/track → final cuboid revision and backend pose history; check train-on-earlier-observation / evaluate-on-later-distinct-scan without GT leakage. Stratify single vs multi-track, measure effective independent scans and map/pose correlated effects.
 - If truly independent co-observation evidence exists: assess whether robust spread/support or track ambiguity predicts *future* relation error and correspondence quality. Else deprioritize covariance-based gate. Keep SlideGraph and CLIPPER unmodified during audit.
 
+## 2026-12-02 웹 GPT — 통계 평가 프로토콜 사전 고정
+- [Step 3 leakage-controlled prospective stability protocol](experiments/step3_statistical_protocol_20261202.md) 신규 작성.
+- 핵심 평가: 이전 raw-scan 관측 기반 relation stability → **이후 신규 스캔**의 XY 거리 차를 예측하는가. 단순 covariance 추정/SlideSLAM 성능과 혼동 금지.
+- 최종 backend map row가 미래 관측을 포함해 만든 값이면 과거 예측 특징에서 배제. Row ID는 평가 후 계보 추적 라벨로만 제한.
+- 7,037개 관계쌍은 iid sample 아님. Seq05/07 두 sequence만으로 좁은 confidence interval이나 범용 일반화 주장 불가.
+- H1/H2 (예측력/track ambiguity 추가 정보) 통과 후에만 H3/H4 (CLIPPER 정확도/처리 비용)로 넘어감. P0~P4 대조와 M0~M4 대조 규약은 별도 문서 참조.
+- Codex Step 3 원시 자료와 분리 결과는 아직 확보하지 못했으므로 결과/효과를 단정하지 않음.
+
 ## 통합 원칙
 1. 데이터 계층 통합부터: object class, center, observation count/source, optional covariance, time, map frame, provenance. 원시 LiDAR/배경 특징과 단순 object map을 혼동하지 않음.
 2. 공통 평가 규약: 데이터 분할/GT·positive/negative·frame exclusion·paired outputs·latency 범위·peak RSS·재현 해시를 사전 고정.
