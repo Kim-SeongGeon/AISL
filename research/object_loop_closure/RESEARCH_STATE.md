@@ -56,6 +56,13 @@
 3. 병행 주력은 SlideGraph→CLIPPER의 반복 구조·고후보 false match/false accept 및 품질-비용 문제를 진단하는 **새 가설 탐색**. 이미 검증된 exact distance lower-bound pruning은 효율 baseline으로만 재사용. 새 알고리즘/RA-L novelty는 아직 미확정.
 4. 다음 단계에서 real labels/held-out scenes/negative loop cases을 확보하고, stock solver와 동일 후보의 정확도 및 전·후단 비용을 독립적으로 검증하기 전에는 속도·정확도 향상 주장 금지.
 
+## 2026-12-02 웹 병행 Step 4 — 실패 유형 및 신규성 대조 기준
+- [Step 4 failure taxonomy and novelty gate](experiments/step4_failure_taxonomy_and_novelty_20261202.md) 신규 작성. Codex Step 4 실측 결과는 아직 확인하지 못한 상태.
+- 2025-12 sequential SPRT loop validation, 2026 IJRR density map self-similarity pruning, 2026 GLoC graph/clique verification 등을 대조하여 단순 반복 검증·self-similarity filtering·가중 clique alone의 novelty 위험 명시.
+- 실제 hard-negative accepted / true-positive rejected / high-scoring repeated-object ambiguity의 **검증된 사례 존재 여부**부터 판단. Raw triangle match count ≠ unique correspondence ≠ independent competing pose hypotheses.
+- 구분할 실패 라벨: F0 candidate 0, F1 low compatible graph, F2 duplicated raw rows, F3 accepted but pose wrong, F4 accepted true negative, F5 rejected true positive, F6 runtime/memory, F7 repeated semantic geometry, F8 competing alignment hypotheses, F9 evidence unavailable.
+- 새 제안 후보 D(ambiguity-aware selection), E(relation distinctiveness), F(budgeted verification)는 **조건부 연구 문제**일 뿐 알고리즘 선택/성능 주장이 아님. 소수 고정 사례만으로 통계 일반화 금지.
+
 ## 통합 원칙
 1. 데이터 계층 통합부터: object class, center, observation count/source, optional covariance, time, map frame, provenance. 원시 LiDAR/배경 특징과 단순 object map을 혼동하지 않음.
 2. 공통 평가 규약: 데이터 분할/GT·positive/negative·frame exclusion·paired outputs·latency 범위·peak RSS·재현 해시를 사전 고정.
