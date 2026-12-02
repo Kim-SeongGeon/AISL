@@ -23,6 +23,17 @@
 - Seq05 ROS backend input replay pose 198개 기준 일치. Seq07 replay는 115/118/117 출력 불일치 및 마지막 timestamp 누락 이슈. 기록된 backend 입력 재생이지 end-to-end SLAM은 아님.
 - 기존 repo의 SlideSLAM/CLIPPER 코드·실행 스크립트·bag·GT 일부는 연구실 Ubuntu 로컬에 남아 있어 GitHub만으로 전 실험 재현 불가.
 
+
+## 2026-12-02 Codex Step 2 — Relative Geometry audit (user-supplied summary; raw files not yet inspected)
+- Milestone 2④ sparse object map interface audit. **Decision B: conditionally usable**, not complete Milestone 2 or RA-L method validation.
+- Six Seq05/07 maps: **7,037 same-timestamp jointly observed object pairs** with verified ID, track, pose lineage. XY/3D distance variation, observation gap, track changes, pose transformation analyzed; same rigid pose 3D distance invariance checked.
+- Prior Step 1: final cuboid 474/474, frontend observation 34,897/34,897, backend pose timestamp 1,023/1,023 linked; 126 final cuboids have multiple frontend tracks. Input-vs-backend same-time pose difference up to 0.295m (not a covariance estimate).
+- Main blocker: frontend accumulated observations and multi-track joins may induce repeated shared measurement dependence. Sample of 7,037 object pairs is not necessarily 7,037 statistically independent examples. Distance spread/MAD is **not calibrated uncertainty/covariance**.
+- No GT/CLIPPER/new matching method run in this step; no performance gain established. Cylinder lineage not covered.
+- Grounded local output names, not present in public repository: `stage2_relative_geometry_20261202_001/RESULTS.md`, `RESULT.json`, `PAIR_METRICS.jsonl`, and updated `CODEX_HANDOFF.md` / `STATUS.md`.
+- **Next decision gate (Step 3):** identify *new scan* distinct measurement contributions vs accumulated frontend fit; map observation source/time/track → final cuboid revision and backend pose history; check train-on-earlier-observation / evaluate-on-later-distinct-scan without GT leakage. Stratify single vs multi-track, measure effective independent scans and map/pose correlated effects.
+- If truly independent co-observation evidence exists: assess whether robust spread/support or track ambiguity predicts *future* relation error and correspondence quality. Else deprioritize covariance-based gate. Keep SlideGraph and CLIPPER unmodified during audit.
+
 ## 통합 원칙
 1. 데이터 계층 통합부터: object class, center, observation count/source, optional covariance, time, map frame, provenance. 원시 LiDAR/배경 특징과 단순 object map을 혼동하지 않음.
 2. 공통 평가 규약: 데이터 분할/GT·positive/negative·frame exclusion·paired outputs·latency 범위·peak RSS·재현 해시를 사전 고정.
